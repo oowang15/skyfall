@@ -1,6 +1,6 @@
 [package]
 name = "skyfall-linux"
-description = "Linux platform backend stub for Skyfall (PipeWire/portal capture + AT-SPI behind skyfall-core traits)"
+description = "Linux platform backend for Skyfall (GNOME screenshot capture, AT-SPI Background executor, layered Esc-twice monitor, Drive OFF)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,3 +8,9 @@ publish.workspace = true
 
 [dependencies]
 skyfall-core.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+image.workspace = true
+zbus = "5"
+x11rb = "0.13"
+libc = "0.2"
