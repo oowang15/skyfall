@@ -598,7 +598,7 @@ impl LinuxAtspiBackground {
                 node.info.name, node.info.role
             )))?;
         let count: i32 = proxy
-            .get_property("nActions")
+            .get_property("NActions")
             .map_err(|_| PlatformError::Accessibility(format!(
                 "element {:?} ({}) exposes no actions",
                 node.info.name, node.info.role
@@ -709,7 +709,7 @@ impl LinuxAtspiBackground {
 
     fn caret_offset(&self, node: &LiveNode) -> Option<i32> {
         let proxy = node.acc.proxy(&self.conn.conn, IFACE_TEXT).ok()?;
-        proxy.call("GetCaretOffset", &()).ok()
+        proxy.get_property("CaretOffset").ok()
     }
 
     fn set_caret_offset(&self, node: &LiveNode, offset: i32) -> Option<bool> {
@@ -1016,7 +1016,7 @@ impl BackgroundExecutor for LinuxAtspiBackground {
                 .find(|n| {
                     let proxy = n.acc.proxy(&self.conn.conn, IFACE_ACTION);
                     let Ok(proxy) = proxy else { return false };
-                    let Ok(count) = proxy.get_property::<i32>("nActions") else { return false };
+                    let Ok(count) = proxy.get_property::<i32>("NActions") else { return false };
                     (0..count.max(0)).any(|i| {
                         proxy
                             .call("GetName", &(i,))
