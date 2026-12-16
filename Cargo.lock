@@ -1487,7 +1487,7 @@ checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 
 [[package]]
 name = "skyfall"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "clap",
@@ -1501,7 +1501,7 @@ dependencies = [
 
 [[package]]
 name = "skyfall-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -1519,7 +1519,7 @@ dependencies = [
 
 [[package]]
 name = "skyfall-linux"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "image",
  "libc",
@@ -1530,7 +1530,7 @@ dependencies = [
 
 [[package]]
 name = "skyfall-win"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "skyfall-core",
  "windows",

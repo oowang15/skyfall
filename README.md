@@ -1,23 +1,25 @@
-# Skyfall
+# Skyfall (v0.2.0)
 
 Single-binary Rust desktop screen-and-action host and stdio MCP server for Windows and Linux (Wayland), built to be driven directly from the command line or by external agents over MCP.
 
 > **Attribution**: Skyfall is **based on Freefall by walidboulanouar** ([walidboulanouar/freefall](https://github.com/walidboulanouar/freefall), MIT License), ported from upstream commit `736c8378bb37fabd003f4554ce3ec6a4c71f6af8` into a unified Rust workspace (`edition = "2021"`).
 
+See [CHANGELOG.md](CHANGELOG.md) for release notes.
+
 ## Platform Status
 
 - **Windows**: Supported (`skyfall-win` — DXGI Desktop Duplication with GDI fallback, Windows UI Automation Background executor, global Esc-twice emergency stop hook).
-- **Linux (Wayland / GNOME)**: Implemented (`skyfall-linux` — `org.freedesktop.portal.Desktop.Screenshot` capture with per-app black-box masking, AT-SPI Background executor where the pointer never moves, layered listen-only Esc-twice monitor, Drive mode OFF by default, and the same hard exclusions as Windows). Verified against Ubuntu 26.04 / GNOME 50 Wayland; live screenshot capture requires the owner to approve GNOME's one-time screenshot portal consent dialog.
+- **Linux (Wayland / GNOME)**: Supported (`skyfall-linux` — `org.freedesktop.portal.Desktop.Screenshot` capture with per-app black-box masking, AT-SPI Background executor where the pointer never moves, layered listen-only Esc-twice monitor, Drive mode OFF by default, and the same hard exclusions as Windows). Verified against Ubuntu 26.04 / GNOME 50 Wayland; live screenshot capture requires the user to approve GNOME's one-time screenshot portal consent dialog.
 
 ## Windows Install & Use
 
 ### 1. Download `skyfall.exe`
 
-Download `skyfall.exe` and `skyfall.exe.sha256` from the [GitHub Releases](../../releases) page, verify the checksum, and place `skyfall.exe` on your `PATH` (or run `.\skyfall.exe` directly):
+Download `skyfall.exe` and `SHA256SUMS` from the [GitHub Releases](../../releases) page, verify the checksum, and place `skyfall.exe` on your `PATH` (or run `.\skyfall.exe` directly):
 
 ```powershell
 Get-FileHash .\skyfall.exe -Algorithm SHA256
-Get-Content .\skyfall.exe.sha256
+Get-Content .\SHA256SUMS
 ```
 
 Or build from source with Rust (`cargo`):
@@ -63,7 +65,15 @@ Press **Esc twice** quickly at any time during a live run to stop immediately. O
 
 ## Linux (Wayland / GNOME) Install, Permissions & Portal Consent
 
-Build from source on Linux:
+Download `skyfall-linux-x86_64` and `SHA256SUMS` from the [GitHub Releases](../../releases) page, verify the checksum, and make it executable:
+
+```bash
+sha256sum -c SHA256SUMS --ignore-missing
+chmod +x ./skyfall-linux-x86_64
+./skyfall-linux-x86_64 doctor
+```
+
+Or build from source on Linux:
 
 ```bash
 cargo test --workspace

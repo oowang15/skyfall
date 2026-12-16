@@ -1,7 +1,7 @@
 //! Linux Drive mode scaffold — stays OFF by default.
 //!
 //! Hardware input injection on Wayland requires a RemoteDesktop portal session backed by
-//! libei (one-time owner consent), which this lane deliberately leaves unwired: Background
+//! libei (one-time user consent), which this build deliberately leaves unwired: Background
 //! mode (AT-SPI) covers the required flows with the pointer never moving. Even if
 //! explicitly enabled, live injection stays refused in this build.
 
