@@ -1,0 +1,10 @@
+[package]
+name = "skyfall-linux"
+description = "Linux platform backend stub for Skyfall (PipeWire/portal capture + AT-SPI behind skyfall-core traits)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+skyfall-core.workspace = true

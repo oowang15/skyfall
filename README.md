@@ -1,0 +1,101 @@
+# Skyfall
+
+Single-binary Rust desktop screen-and-action host and stdio MCP server for Windows, built to be driven directly from the command line or by external agents over MCP.
+
+> **Attribution**: Skyfall is **based on Freefall by walidboulanouar** ([walidboulanouar/freefall](https://github.com/walidboulanouar/freefall), MIT License), ported from upstream commit `736c8378bb37fabd003f4554ce3ec6a4c71f6af8` into a unified Rust workspace (`edition = "2021"`).
+
+## Platform Status
+
+- **Windows**: Supported (`skyfall-win` — DXGI Desktop Duplication with GDI fallback, Windows UI Automation Background executor, global Esc-twice emergency stop hook).
+- **Linux**: in progress (`skyfall-linux` compiles behind the shared `skyfall-core::platform` traits; PipeWire / xdg-desktop-portal capture and AT-SPI Background execution are under development).
+
+## Windows Install & Use
+
+### 1. Download `skyfall.exe`
+
+Download `skyfall.exe` and `skyfall.exe.sha256` from the [GitHub Releases](../../releases) page, verify the checksum, and place `skyfall.exe` on your `PATH` (or run `.\skyfall.exe` directly):
+
+```powershell
+Get-FileHash .\skyfall.exe -Algorithm SHA256
+Get-Content .\skyfall.exe.sha256
+```
+
+Or build from source with Rust (`cargo`):
+
+```powershell
+cargo test --workspace
+cargo build --release
+# Output: target\release\skyfall.exe
+```
+
+### 2. Run `doctor`
+
+Verify capture, UI Automation, the global Esc-twice stop hook, exclusion rules, environment variable names, and provider connectivity before running live actions:
+
+```powershell
+skyfall doctor --ping
+
+# Check with a Muse Code model instead of the default OpenAI-compatible endpoint
+skyfall doctor --provider muse:muse-spark-1.3 --ping
+```
+
+### 3. Your First Run
+
+Skyfall defaults to **dry-run mode**: it captures the screen and prints the planned commands without injecting any input.
+
+```powershell
+# Safe dry-run (default; prints planned commands, injects nothing)
+skyfall run --text "open Notepad and type hello"
+
+# Live Background mode (UI Automation only; pointer never moves)
+skyfall run --live --yes-live --mode background --target-app notepad --text "type hello"
+
+# Replay the per-action timing table from recorded JSONL run logs
+skyfall replay runs/
+
+# Start the stdio MCP server
+skyfall mcp
+```
+
+### 4. Emergency Stop (Esc Twice)
+
+Press **Esc twice** quickly at any time during a live run to stop immediately. Skyfall installs a global low-level input hook (`WH_KEYBOARD_LL` + `WH_MOUSE_LL`), cancels any in-flight planner turn, releases held keys, and halts execution. Live mode refuses to start if the stop hook cannot be installed.
+
+## Providers
+
+Configure a provider via `--provider`, `SKYFALL_PROVIDER`, or `~/.config/skyfall/config.toml`:
+
+- **`openai-compatible:<model>`** — Thin streaming HTTP vision client (SSE + JPEG data URLs) supporting any OpenAI-compatible server (`openai-compatible`, `ollama`, `lmstudio`, `vllm`).
+  - Default base URL: `http://127.0.0.1:10100/v1` (override with `SKYFALL_OPENAI_COMPATIBLE_BASE_URL` or `base_urls` in `config.toml`).
+  - API keys are never written to disk or printed; they are read from environment variables at call time (e.g., `OPENAI_COMPATIBLE_API_KEY`).
+- **`muse:<model>`** (e.g., `muse:muse-spark-1.3`, `muse:muse-ember-1.1`) — Drives the signed-in local Muse Code CLI (`muse serve` over MSP stdio).
+  - Reuses one MSP session across turns in a run, sends screenshots as native JPEG image parts, spawns hidden (`CREATE_NO_WINDOW`), cancels cleanly on Esc-twice stop, and enforces a guardrail forbidding `--yolo`, `--disable-sandbox`, and `--disable-approval`.
+  - Binary lookup checks `SKYFALL_MUSE_BIN`, `MUSE_BIN`, standard Muse Code install paths, and `PATH`.
+- **`fake:demo`** — Offline stub provider for local smoke testing.
+
+## Safety
+
+- **Dry-run by default**: `skyfall run` never injects input unless `--live` is explicitly enabled.
+- **Pointer never moves in Background mode**: Windows Background mode uses UI Automation (`IUIAutomation`) to inspect, focus, invoke, set text, read back text, and close windows without saving — the mouse cursor never moves. `SendInput` Drive mode stays **OFF by default**.
+- **Blocked apps & capture masking** (enforced across capture, executors, safety gate, CLI, and MCP):
+  - **KakaoTalk**: unconditionally refused as a target and always masked to black in screen captures.
+  - **Password managers & credential dialogs** (1Password, Bitwarden, KeePass/KeePassXC, LastPass, Dashlane, Enpass, RoboForm, NordPass, Proton Pass, Authy, Windows Security / Credential UI): refused as targets and masked to black in captures; UIA password fields (`CurrentIsPassword`) are never read or acted on.
+  - **Aside / Chrome**: refused by default unless explicitly enabled with `--allow-browser` (or `allow_browser = true` in config / `SKYFALL_ALLOW_BROWSER=1`).
+  - **UnrealEditor**: refused whenever a configured lock file (`SKYFALL_UE_LOCK_PATH`, or `~/.config/skyfall/ue-editor.lock` by default) exists.
+  - Extra apps can be masked from capture with repeatable `--exclude-app <name>` flags.
+- **Safety gate & local decider**: Destructive shell and system commands are hard-denied; risky key combos and multiline actions require confirmation; `--decider local` runs offline policy checks.
+
+## Workspace Layout
+
+- `crates/skyfall-core` — OS-agnostic planner loop, command parser, safety gate, hard exclusions, providers (`openai-compatible`, `muse`), telemetry/replay, and platform traits.
+- `crates/skyfall-win` — Windows DXGI/GDI capture with exclusion masking, UIA Background executor, Esc-twice stop hook, and hidden process execution.
+- `crates/skyfall-linux` — Linux backend stub behind `skyfall-core::platform` (in progress).
+- `crates/skyfall` — Single self-contained CLI and stdio MCP server (`skyfall_observe`, `skyfall_run_task`, `skyfall_task_status`, `skyfall_tasks`, `skyfall_act`, `skyfall_decide`, `skyfall_stop`, `skyfall_set_mode`).
+
+## Configuration
+
+Optional user config file: `~/.config/skyfall/config.toml` (API key values are never stored in config; reference env var names only).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

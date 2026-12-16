@@ -1,0 +1,22 @@
+# Rust build outputs
+/target/
+target/
+**/*.rs.bk
+
+# Run logs, replays, and evidence artifacts
+runs/
+out/
+evidence/
+artifacts/
+*.log
+*.jsonl
+*.mp4
+*.png
+*.jpg
+*.jpeg
+*.sha256
+
+# Local GPU driver logs and OS noise
+NVIDIA Corporation/
+.DS_Store
+Thumbs.db
